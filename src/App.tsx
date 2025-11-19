@@ -11,6 +11,41 @@ interface EnergyEntry {
 
 const STORAGE_KEY = 'energy_entries_v1'
 
+const RGE_KW_ENTRIES = [
+  {
+    mounth: 2,
+    value: 452,
+  },
+  {
+    mounth: 3,
+    value: 287,
+  },
+  {
+    mounth: 4,
+    value: 451,
+  },
+  {
+    mounth: 5,
+    value: 121,
+  },
+  {
+    mounth: 6,
+    value: 520,
+  },
+  {
+    mounth: 7,
+    value: 726,
+  },
+  {
+    mounth: 8,
+    value: 459,
+  },
+  {
+    mounth: 9,
+    value: 732,
+  },
+]
+
 function App() {
   const [entries, setEntries] = useState<EnergyEntry[]>([])
   const [filePreview, setFilePreview] = useState<string | null>(null)
@@ -123,6 +158,14 @@ function App() {
   }
 
   const stats = calculateStats()
+
+  const totalCobranca = RGE_KW_ENTRIES.reduce((acc, m) => acc + m.value, 0)
+  const totalMeses = RGE_KW_ENTRIES.length
+  const totalDias = totalMeses * 30
+
+  const cobrancaPorDia = totalCobranca / totalDias
+  const cobrancaPorMes = totalCobranca / totalMeses
+
 
   return (
     <div style={{ padding: 16, maxWidth: 900, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -244,10 +287,12 @@ function App() {
         <h2 style={{ color: '#e7e7c0' }}>Estatísticas</h2>
         {stats ? (
           <div>
-            <div><b>Consumo total:</b> {stats.diffKW} kWh</div>
-            <div><b>Dias:</b> {stats.diffDays.toFixed(1)}</div>
-            <div><b>Média dia:</b> {stats.kwPerDay.toFixed(2)} kWh/dia</div>
-            <div><b>Média mês:</b> {stats.kwPerMonth.toFixed(2)} kWh/mês</div>
+            <div><b>Consumo total geral:</b> {stats.diffKW} kWh</div>
+            <div><b>Dias totais desde a primeira medida:</b> {stats.diffDays.toFixed(1)}</div>
+            <div><b style={{color: '#8adf75'}}>Média MEDIDA por DIA:</b> {stats.kwPerDay.toFixed(2)} kWh/dia</div>
+            <div><b style={{ color: '#8adf75' }}>Média MEDIDA MÊS:</b> {stats.kwPerMonth.toFixed(2)} kWh/mês</div>
+            <div><b style={{color: '#df7575'}}>Média RGE cobrada por DIA:</b> {cobrancaPorDia.toFixed(2)} kWh/dia</div>
+            <div><b style={{ color: '#df7575' }}>Média RGE cobrada por MÊS:</b> {cobrancaPorMes.toFixed(2)} kWh/mês</div>
           </div>
         ) : (
           <p>Envie pelo menos duas entradas.</p>
